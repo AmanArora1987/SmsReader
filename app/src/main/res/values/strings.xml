@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">SMS Reader</string>
+    <string name="unknown_sender">Unknown</string>
+    <string name="empty_inbox">No messages yet.\nNew SMS will appear here as soon as they arrive.</string>
+    <string name="permission_explanation">SMS Reader needs SMS access to show your messages and display new ones as they arrive.</string>
+    <string name="permission_allow">Allow SMS access</string>
+    <string name="permission_open_settings">Open app settings</string>
+</resources>
