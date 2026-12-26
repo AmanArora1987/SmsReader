@@ -9,8 +9,8 @@ import io.reader.messages.data.model.SmsMessage
 
 /**
  * The system calls this for every incoming SMS (registered in AndroidManifest.xml).
- * It turns the raw broadcast into an [SmsMessage], hands it to the repository
- * (which makes it appear on screen) and shows a notification for it.
+ * It turns the raw broadcast into an [SmsMessage] and hands it to the repository,
+ * which makes it appear on screen. If the app is not on screen, it shows a notification.
  */
 class SmsReceiver : BroadcastReceiver() {
 
@@ -29,6 +29,10 @@ class SmsReceiver : BroadcastReceiver() {
 
         val app = context.applicationContext as SmsReaderApp
         app.smsRepository.addIncoming(message)
-        app.smsNotifier.showNewMessage(message)
+
+        // When the app is open the list updates on its own, so a notification is not needed.
+        if (!app.isInForeground) {
+            app.smsNotifier.showNewMessage(message)
+        }
     }
 }

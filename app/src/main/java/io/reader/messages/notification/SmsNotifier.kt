@@ -12,7 +12,7 @@ import io.reader.messages.MainActivity
 import io.reader.messages.R
 import io.reader.messages.data.model.SmsMessage
 
-/** Shows a system notification for each new SMS. Tapping it opens the app. */
+/** Shows a system notification for a new SMS. Tapping it opens the app. */
 class SmsNotifier(private val context: Context) {
 
     private val notificationManager = NotificationManagerCompat.from(context)

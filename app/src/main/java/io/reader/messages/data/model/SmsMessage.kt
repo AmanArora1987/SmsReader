@@ -1,6 +1,6 @@
 package io.reader.messages.data.model
 
-/** One SMS as shown in the app. */
+/** One received message as shown in the app: an SMS or a chat (RCS) message. */
 data class SmsMessage(
     val sender: String,
     val body: String,

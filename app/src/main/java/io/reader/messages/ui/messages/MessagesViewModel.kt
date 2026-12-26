@@ -8,6 +8,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import io.reader.messages.SmsReaderApp
 import io.reader.messages.data.repository.SmsRepository
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -22,6 +23,7 @@ import kotlinx.coroutines.launch
 class MessagesViewModel(private val repository: SmsRepository) : ViewModel() {
 
     private val hasSmsPermission = MutableStateFlow(false)
+    private var inboxWatcher: Job? = null
 
     val uiState: StateFlow<MessagesUiState> =
         combine(hasSmsPermission, repository.messages) { granted, messages ->
@@ -37,6 +39,16 @@ class MessagesViewModel(private val repository: SmsRepository) : ViewModel() {
         hasSmsPermission.value = granted
         if (granted) {
             viewModelScope.launch { repository.loadInbox() }
+            watchInbox()
+        }
+    }
+
+    /** Reloads the list whenever the phone's messages change, e.g. when a chat message arrives. */
+    private fun watchInbox() {
+        if (inboxWatcher != null) return // already watching
+
+        inboxWatcher = viewModelScope.launch {
+            repository.inboxChanges().collect { repository.loadInbox() }
         }
     }
 
