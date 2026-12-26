@@ -18,9 +18,25 @@ android {
         versionName = "1.0"
     }
 
+    signingConfigs {
+        // Release signing details come from environment variables, so no keystore
+        // or password is ever stored in this repository. When they are not set,
+        // the release build is simply left unsigned.
+        val keystorePath = System.getenv("SMSREADER_KEYSTORE")
+        if (keystorePath != null) {
+            create("release") {
+                storeFile = file(keystorePath)
+                storePassword = System.getenv("SMSREADER_STORE_PASS")
+                keyAlias = System.getenv("SMSREADER_KEY_ALIAS")
+                keyPassword = System.getenv("SMSREADER_KEY_PASS")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.findByName("release")
         }
     }
 
