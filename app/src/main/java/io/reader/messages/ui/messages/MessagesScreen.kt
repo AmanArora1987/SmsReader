@@ -52,14 +52,16 @@ fun MessagesRoute(
 
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
-    ) { results ->
-        viewModel.onPermissionChecked(granted = results.values.all { it })
+    ) {
+        // Only SMS access decides what the screen shows; notifications are optional.
+        viewModel.onPermissionChecked(granted = SmsPermissions.areGranted(context))
     }
 
-    // Ask for the permission the first time the screen is shown.
+    // Ask for whatever is still missing (SMS access, notifications) when the screen is first shown.
     LaunchedEffect(Unit) {
-        if (!SmsPermissions.areGranted(context)) {
-            permissionLauncher.launch(SmsPermissions.REQUIRED)
+        val missing = SmsPermissions.missing(context)
+        if (missing.isNotEmpty()) {
+            permissionLauncher.launch(missing)
         }
     }
 
@@ -71,7 +73,7 @@ fun MessagesRoute(
 
     MessagesScreen(
         uiState = uiState,
-        onAllowClick = { permissionLauncher.launch(SmsPermissions.REQUIRED) },
+        onAllowClick = { permissionLauncher.launch(SmsPermissions.missing(context)) },
         onOpenSettingsClick = { openAppSettings(context) },
     )
 }

@@ -15,6 +15,7 @@ Package name: `io.reader.messages`
 
 - Shows the existing SMS inbox, newest first.
 - New messages appear at the top while the app is open, with no refresh.
+- Shows a notification for each new message; tapping it opens the app.
 - Messages that arrive while the app is closed are there the next time it opens.
 - Long (multi-part) messages are shown as a single entry.
 - Asks for SMS access on first launch and explains why if it is denied.
@@ -25,20 +26,22 @@ Package name: `io.reader.messages`
 The app follows MVVM with one source of truth for the message list.
 
 ```
-SMS arrives ──► SmsReceiver ──► SmsRepository ──► MessagesViewModel ──► MessagesScreen
-                                (StateFlow)        (MessagesUiState)     (Compose)
+SMS arrives ──► SmsReceiver ──┬─► SmsRepository ──► MessagesViewModel ──► MessagesScreen
+                              │   (StateFlow)        (MessagesUiState)     (Compose)
+                              └─► SmsNotifier ──► system notification
 ```
 
 | Layer | File | Responsibility |
 | --- | --- | --- |
 | Model | `data/model/SmsMessage.kt` | One message: sender, body, timestamp |
 | Repository | `data/repository/SmsRepository.kt` | Holds the message list, loads the inbox, accepts new messages |
-| Receiver | `receiver/SmsReceiver.kt` | Listens for `SMS_RECEIVED` and hands the message to the repository |
+| Receiver | `receiver/SmsReceiver.kt` | Listens for `SMS_RECEIVED`, hands the message to the repository and the notifier |
+| Notifier | `notification/SmsNotifier.kt` | Shows a notification for a new message |
 | ViewModel | `ui/messages/MessagesViewModel.kt` | Combines permission state and messages into `MessagesUiState` |
 | View | `ui/messages/MessagesScreen.kt`, `MessageItem.kt` | Stateless Compose screens that render the UI state |
 
 `SmsReaderApp` creates the single `SmsRepository` that the receiver and the
-ViewModel share.
+ViewModel share, and the `SmsNotifier` the receiver uses.
 
 ## Permissions
 
@@ -46,6 +49,7 @@ ViewModel share.
 | --- | --- |
 | `RECEIVE_SMS` | To be told when a new message arrives |
 | `READ_SMS` | To read the messages already in the inbox |
+| `POST_NOTIFICATIONS` | To show a notification for each new message (Android 13 and later; optional) |
 
 The app only reads messages. It does not send, delete, or upload them, and it
 does not need to be the default SMS app.
